@@ -1,0 +1,30 @@
+{
+  "name": "swarm",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build:web": "vite build --config web/vite.config.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "deploy": "npm run build:web && wrangler deploy",
+    "test": "npm run build:web && vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:local": "wrangler d1 execute agent-mesh-db --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute agent-mesh-db --remote --file=schema.sql"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@vitest/runner": "4.1",
+    "@vitest/snapshot": "4.1",
+    "preact": "^10.29.8",
+    "typescript": "^7.0.2",
+    "vitest": "4.1",
+    "wrangler": "^4.170.0"
+  }
+}

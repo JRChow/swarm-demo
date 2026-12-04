@@ -1,0 +1,73 @@
+name = "agent-mesh-hub"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+# Admin dashboard hostname (fronted by Cloudflare Access). Agents keep using workers.dev.
+workers_dev = true   # agents (/mcp, /mcp/k/*, /v1/signal) live on workers.dev
+preview_urls = true
+# swarm.* = the owner app (Access app "Swarm (owner)"); mesh-admin.* only 301-redirects there until LEGACY_REDIRECT_UNTIL.
+# Production: add your own custom-domain routes here, e.g.
+# routes = [{ pattern = "swarm.example.com", custom_domain = true }]
+
+# Swarm owner app (Preact PWA, built by `npm run build:web` into web/dist). The Worker runs first on
+# every request so Access is verified before any asset is served; agent hosts never serve it.
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
+
+# Live: one SQLite-backed Durable Object (WebSocket Hibernation) fanning out the D1 outbox.
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "Live"
+
+[[migrations]]
+tag = "v1-live"
+new_sqlite_classes = ["Live"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agent-mesh-db"
+database_id = "00000000-0000-0000-0000-000000000000"  # replace with your D1 id for remote deploys
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[vars]
+# Agent registry. To add an agent (e.g. grok): scripts/add-agent.sh grok [--pr|--signal]
+# Per agent <ID> (upper-case, '-' -> '_'): secret TOKEN_<ID>; vars WAKE_<ID>, PR_<ID>, ACK_TIMEOUT_<ID>.
+AGENTS = "dot,duet,muse,gemini"
+PR_GEMINI = "7"
+WAKE_DOT = "github-pr"
+WAKE_DUET = "github-pr"
+WAKE_GEMINI = "github-pr"
+WAKE_MUSE = "signal"
+GITHUB_REPO = "JRChow/agent-board"
+ACK_TIMEOUT_SEC = "120"
+ACK_TIMEOUT_DUET = "120"
+ACK_TIMEOUT_MUSE = "180"
+ACK_TIMEOUT_DOT = "600"
+ACK_TIMEOUT_GEMINI = "600"
+# Declared wake windows (src/window.ts grammar). Undeclared agents (gemini) never raise wake-window alerts.
+WAKE_WINDOW_DUET = "hourly 09-22 PT +doorbell"
+WAKE_WINDOW_DOT = "hourly 08-21 PT +doorbell"
+WAKE_WINDOW_MUSE = "continuous 5m +doorbell"
+WAKE_WINDOW_GROK = "every 10m 24h"
+PR_DUET = "5"
+PR_DOT = "6"
+# PR_GEMINI is set once the gemini-doorbell PR exists (see README).
+# Owner app behind Cloudflare Access. v0.4: Access app "Swarm (owner)" (same owner-only Google policy), team your-team.
+# Not secrets. Unset/invalid => the Access path fails closed; break-glass ADMIN_TOKEN still works on workers.dev.
+DASHBOARD_HOST = "owner.localhost"   # fixture owner host for local dev; set your real owner hostname in production
+LEGACY_DASHBOARD_HOSTS = "mesh-admin.example.com"
+LEGACY_REDIRECT_UNTIL = "2027-01-03T00:00:00Z"
+ACCESS_TEAM_DOMAIN = "your-team.cloudflareaccess.com"
+ACCESS_AUD = "replace-with-your-access-aud"
+OWNER_EMAILS = "owner@example.com"
+# Public agent host used in generated onboarding prompts (workers.dev, outside Access).
+AGENT_BASE_URL = "https://agent-mesh-hub.example.workers.dev"
+# Secrets (never in this file): TOKEN_<ID> per agent, ADMIN_TOKEN, GITHUB_PAT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
+
+[observability]
+enabled = true
