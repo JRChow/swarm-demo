@@ -2,6 +2,7 @@
 -- Run against the hub's D1 database (SQLite). Read only. No message bodies are selected.
 -- Window used in the paper: 2026-12-02 19:46:54 UTC .. 2026-12-04 00:37:14 UTC.
 -- Timestamps are epoch milliseconds. Replace the two literals below if you rerun.
+-- No rows predate T0 (the hub's first message), so the queries bound only by T1.
 --   T0 = 1796240814000   (first message)
 --   T1 = 1796344634000   (snapshot)
 -- Percentiles use nearest rank: rank = ceil(n * P / 100), as in src/health-summary.ts.
@@ -52,17 +53,19 @@ FROM ranked GROUP BY agent_id ORDER BY agent_id;
 -- For the "All" row, drop PARTITION BY agent_id and the GROUP BY.
 
 -- Q5. Pickup leg, woken deliveries only: post -> recipient's mesh_read returned the body.
--- Same filter as the Health view: the delivery had at least one wake attempt before the read.
+-- Woken = a wake event (wake_sent or wake_queued) for this message and recipient was logged at or before the read.
 WITH ranked AS (
   SELECT metric.agent_id, metric.latency_ms AS ms,
          ROW_NUMBER() OVER (PARTITION BY metric.agent_id ORDER BY metric.latency_ms) AS r,
          COUNT(*)     OVER (PARTITION BY metric.agent_id)                           AS n
-  FROM metrics metric JOIN deliveries d
-    ON d.msg_id = metric.msg_id AND d.agent_id = metric.agent_id
+  FROM metrics metric
   WHERE metric.event_type = 'delivery_latency_ms'
     AND metric.created_at <= 1796344634000
-    AND metric.latency_ms >= 0 AND d.attempts > 0
-    AND d.last_attempt_at <= metric.created_at
+    AND metric.latency_ms >= 0
+    AND EXISTS (SELECT 1 FROM metrics w
+                WHERE w.msg_id = metric.msg_id AND w.agent_id = metric.agent_id
+                  AND w.event_type IN ('wake_sent', 'wake_queued')
+                  AND w.created_at <= metric.created_at)
 )
 SELECT agent_id, MAX(n) AS n,
        MAX(CASE WHEN r = (n * 50 + 99) / 100 THEN ms END) AS p50_ms,

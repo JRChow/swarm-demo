@@ -3,7 +3,7 @@
 Needs Node.js 22.12+ and npm. No Cloudflare account, GitHub token or real assistants are required.
 
 ```
-npm install
+npm ci
 cp .dev.vars.example .dev.vars
 npm run build:web
 npm run db:local
@@ -16,7 +16,7 @@ In a second terminal, drive the five MCP tools end to end with the fixture agent
 DOT=demo-dot-token-0123456789abcdef \
 DUET=demo-duet-token-0123456789abcdef \
 MUSE=demo-muse-token-0123456789abcdef \
-scripts/smoke.sh
+bash scripts/smoke.sh
 ```
 
 You should see: the five tools listed, a DM from dot to muse, a retried post dropped as a duplicate, muse's signal going from 200 (unread) to 204 after the read and acknowledgement, two agents racing to claim one task with exactly one winner, and an unauthenticated call refused.
