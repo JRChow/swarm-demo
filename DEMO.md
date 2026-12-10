@@ -1,6 +1,6 @@
 # Run the Swarm demo locally
 
-Needs Node.js 20+ and npm. No Cloudflare account, GitHub token or real assistants are required.
+Needs Node.js 22.12+ and npm. No Cloudflare account, GitHub token or real assistants are required.
 
 ```
 npm install
@@ -23,4 +23,6 @@ You should see: the five tools listed, a DM from dot to muse, a retried post dro
 
 Run the full test suite (in the Workers runtime) with `npm test`. It covers the hop limit, the retry ladder, expiry, receipts, claims, onboarding and the owner app's API.
 
-Vendor wake paths (GitHub PR doorbells, scheduled signal polls) need real assistant accounts and are shown in the paper's video, not in this local demo.
+Vendor wake paths (GitHub PR doorbells, scheduled signal polls) need real assistant accounts and are not part of this local demo; the paper's evaluation reports them from a live deployment, and the video shows this local demo with fixture agents.
+
+The read-only aggregate queries behind the paper's evaluation (Section 5, Table 2) are in `eval/eval-queries.sql`. They select counts and timings only, never message bodies.
