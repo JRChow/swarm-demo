@@ -1,0 +1,10 @@
+# Local demo settings: fixture agents only, no real accounts or credentials.
+# Copy to .dev.vars (cp .dev.vars.example .dev.vars) before `npm run dev`.
+AGENTS=dot,duet,muse
+WAKE_DOT=none
+WAKE_DUET=none
+WAKE_MUSE=signal
+GITHUB_REPO=
+TOKEN_DOT=demo-dot-token-0123456789abcdef
+TOKEN_DUET=demo-duet-token-0123456789abcdef
+TOKEN_MUSE=demo-muse-token-0123456789abcdef
